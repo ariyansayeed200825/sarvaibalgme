@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#0f3b4a" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+<script src="build-info.js"></script>
+<title>Island Survival: 100 Days</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<!-- ============ 1. STARTUP ============ -->
+<section id="scr-startup" class="screen active">
+  <div class="startup-bg"></div>
+  <div class="startup-inner">
+    <div class="studio">A CASTAWAY GAMES PRODUCTION</div>
+    <div class="logo big"><span class="l1">ISLAND</span><span class="l2">SURVIVAL</span><span class="l3">100 DAYS</span></div>
+    <button id="btn-start" class="btn-primary pulse">CLICK TO BEGIN</button>
+    <div class="hint">Best with headphones · Desktop · Keyboard &amp; mouse</div>
+    <div id="startup-error" class="error hidden"></div>
+  </div>
+</section>
+
+<!-- ============ 2. INTRO ============ -->
+<section id="scr-intro" class="screen">
+  <div class="letterbox top"></div><div class="letterbox bottom"></div>
+  <div class="intro-logo logo big"><span class="l1">ISLAND</span><span class="l2">SURVIVAL</span><span class="l3">100 DAYS</span></div>
+  <div class="intro-caption" id="intro-caption"></div>
+  <div class="intro-tag" id="intro-tag"></div><div class="intro-dip"></div>
+  <button id="btn-skip-intro" class="btn-ghost skip">SKIP ▸</button>
+</section>
+
+<!-- ============ 3. LOADING ============ -->
+<section id="scr-loading" class="screen">
+  <div class="loading-art" id="loading-art"></div>
+  <div class="loading-shade"></div>
+  <div class="loading-inner">
+    <div class="logo"><span class="l1">ISLAND</span><span class="l2">SURVIVAL</span><span class="l3">100 DAYS</span></div>
+    <div class="tip-box"><div class="tip-label">SURVIVAL TIP</div><div id="loading-tip" class="tip"></div></div>
+    <div class="load-row"><span id="loading-task">Initialising…</span><span id="loading-pct">0%</span></div>
+    <div class="bar"><div id="loading-bar" class="bar-fill"></div></div>
+  </div>
+</section>
+
+<!-- ============ 4. LOBBY ============ -->
+<section id="scr-lobby" class="screen">
+  <div class="lobby-top">
+    <button class="profile-chip" data-panel="profile">
+      <div class="avatar" id="lobby-avatar">S</div>
+      <div><div id="lobby-name" class="pname">Survivor</div><div class="plevel">Level <span id="lobby-level">1</span></div></div>
+    </button>
+    <div class="currency"><span class="ic energy">⚡</span><span id="cur-energy">100</span></div>
+    <div class="currency"><span class="ic coin">◉</span><span id="cur-coins">0</span></div>
+    <div class="currency"><span class="ic gem">◆</span><span id="cur-gems">0</span></div>
+    <button class="round-btn" data-panel="shop" title="Store">🛒<small>STORE</small></button>
+    <button class="round-btn" data-panel="daily" title="Daily Rewards">🎁<small>DAILY</small><i class="dot" id="daily-dot"></i></button>
+    <div class="spacer"></div>
+    <nav class="lobby-nav">
+      <button class="nav active" data-panel="home">⌂ HOME</button>
+      <button class="nav" data-panel="missions">◎ MISSIONS</button>
+      <button class="nav" data-panel="settings">⚙ SETTINGS</button>
+    </nav>
+  </div>
+  <div class="lobby-left">
+    <button class="card play-card" id="btn-play"><div class="card-title">PLAY</div><div class="card-sub">START YOUR JOURNEY</div></button>
+    <button class="side-btn" data-panel="inventory">🎒 INVENTORY</button>
+    <button class="side-btn" data-panel="friends">👥 FRIENDS</button>
+    <button class="side-btn" data-panel="clan">🛡 CLAN</button>
+    <button class="side-btn" data-panel="territory">🗺 TERRITORY</button>
+    <button class="side-btn" data-panel="market">🛒 MARKET</button>
+    <button class="side-btn" data-panel="locker">👕 LOCKER</button>
+    <button class="side-btn" data-panel="collection">🏆 COLLECTION</button>
+    <button class="side-btn" data-panel="season">❄ SEASON</button>
+    <button class="side-btn" data-panel="emotes">😀 EMOTES</button>
+  </div>
+  <div class="lobby-right">
+    <button class="card mission-card" data-panel="missions"><div class="card-title sm">MISSIONS</div><div class="card-sub" id="lobby-mission-sub">0 ready to claim</div></button>
+    <button class="card match-card" data-panel="match" id="btn-match"><div class="card-title">MATCH</div><div class="card-sub">UP TO 20 · PLAYERS + LABELLED AI</div></button>
+    <button class="card mp-card" data-panel="multiplayer"><div class="card-title">MULTIPLAYER</div><div class="card-sub">ROOMS · CO-OP · CLAN BASES</div></button>
+    <button class="net-chip" id="lobby-net" data-net="offline">○ OFFLINE</button>
+    <button class="link-btn" data-panel="profile">🎮 PROFILE</button>
+    <button class="link-btn" data-panel="account" id="btn-account">🔑 ACCOUNT</button>
+    <button class="card char-card" data-panel="character"><div class="card-title sm">CHARACTER</div><div class="dots"><i></i><i></i><i></i><i></i></div></button>
+  </div>
+  <div class="lobby-bottom"><div class="welcome">Welcome,</div><div class="welcome-name" id="lobby-welcome">Survivor</div></div>
+</section>
+
+<!-- ============ 5. CHARACTER ============ -->
+<section id="scr-character" class="screen">
+  <div class="screen-title">CHOOSE YOUR SURVIVOR</div>
+  <div class="char-list panel" id="char-list"></div>
+  <div class="char-detail panel">
+    <label class="field-label">SURVIVOR NAME</label>
+    <input id="char-name" maxlength="16" class="input" />
+    <div class="char-bio" id="char-bio"></div>
+    <div class="perk" id="char-perk"></div>
+    <label class="field-label">OUTFIT</label>
+    <div class="picker"><button class="arrow" id="outfit-prev">◀</button><div id="outfit-name" class="picker-val"></div><button class="arrow" id="outfit-next">▶</button></div>
+    <label class="field-label">ACCESSORY</label>
+    <div class="acc-grid" id="acc-grid"></div>
+    <label class="field-label">ANIMATION</label>
+    <div class="chip-row" id="anim-row"></div>
+    <label class="field-label">PREVIEW LIGHTING</label>
+    <div class="chip-row" id="light-row"></div>
+  </div>
+  <div class="char-controls">
+    <span>Drag to rotate · Scroll to zoom</span>
+    <input type="range" id="char-zoom" min="0" max="100" value="40" />
+  </div>
+  <div class="bottom-bar">
+    <button class="btn-ghost" id="char-back">◀ BACK</button>
+    <button class="btn-primary" id="char-confirm">CONFIRM SURVIVOR ▶</button>
+  </div>
+</section>
+
+<!-- ============ 5b. STORE & LOCKER (Part 14) ============ -->
+<section id="scr-store" class="screen">
+  <div class="sto-top">
+    <button class="btn-ghost" id="sto-back">◀ LOBBY</button>
+    <div class="screen-title" style="position:static">STORE &amp; LOCKER</div>
+    <div class="tabs sto-tabs"><button class="tab" data-stab="store">🛒 STORE</button><button class="tab" data-stab="locker">👕 LOCKER</button><button class="tab" data-stab="collection">🏆 COLLECTION</button><button class="tab" data-stab="daily">🎁 DAILY</button><button class="tab" data-stab="season">❄ SEASON</button><button class="tab" data-stab="wallet">💰 WALLET</button></div>
+    <div class="sto-cur" id="sto-cur"></div>
+  </div>
+  <div class="sto-stage" id="sto-stage" title="Drag to rotate · scroll or pinch to zoom"></div>
+  <div class="sto-tools" id="sto-tools">
+    <small id="sto-pv-state"></small>
+    <div class="row wrap"><button class="chip" data-pv="idle">IDLE</button><button class="chip" data-pv="walk">WALK</button><button class="chip" data-pv="run">RUN</button><button class="chip" data-pv="spin">⟳ 90°</button><button class="chip" data-pv="compare">⇄ COMPARE</button></div>
+    <div class="row wrap"><button class="chip" data-pv="reset">↺ RESET PREVIEW</button><button class="chip" data-pv="clear">✖ TRY WITHOUT</button><button class="btn-sm" data-pv="confirm">✔ CONFIRM LOOK</button></div>
+    <label class="small muted">ZOOM <input type="range" id="sto-zoom" min="0" max="100" value="40"></label>
+  </div>
+  <div class="sto-main" id="sto-main"></div>
+</section>
+
+<!-- ============ 6. ISLAND ============ -->
+<section id="scr-island" class="screen">
+  <div class="screen-title">SELECT ISLAND</div>
+  <div class="island-grid" id="island-grid"></div>
+  <div class="island-detail panel" id="island-detail"></div>
+  <div class="bottom-bar">
+    <button class="btn-ghost" id="island-back">◀ BACK</button>
+    <button class="btn-primary" id="island-deploy">DEPLOY ▶</button>
+  </div>
+</section>
+
+<!-- ============ 7. SPAWN (world generation) ============ -->
+<section id="scr-spawn" class="screen">
+  <div class="loading-art" id="spawn-art"></div>
+  <div class="loading-shade"></div>
+  <div class="loading-inner">
+    <div class="spawn-title" id="spawn-title">DESERT ISLAND</div>
+    <div class="load-row"><span id="spawn-task">Generating…</span><span id="spawn-pct">0%</span></div>
+    <div class="bar"><div id="spawn-bar" class="bar-fill"></div></div>
+  </div>
+</section>
+
+<!-- ============ 8. GAMEPLAY HUD ============ -->
+<section id="scr-game" class="screen">
+  <canvas id="weather-fx"></canvas>
+  <div id="hurt-vignette"></div>
+  <div class="hud-objectives" id="hud-objectives"></div>
+  <div class="event-hud hidden" id="event-hud"></div>
+  <div id="alert-stack"></div>
+  <div id="danger-ring"></div>
+  <div class="target-bar hidden" id="target-bar"></div>
+  <div class="observe-hud hidden" id="observe-hud"></div>
+  <div class="hud-stats">
+    <div class="hstat" data-k="health"><span class="hl"><i class="si hp">❤</i>HEALTH</span><span class="hv" id="hv-health">100</span><div class="sbar"><div class="sghost" id="hg-health"></div><div id="hud-health" class="sfill hp"></div></div></div>
+    <div class="hstat" data-k="stamina"><span class="hl"><i class="si st">⚡</i>STAMINA</span><span class="hv" id="hv-stamina">100</span><div class="sbar"><div class="sghost" id="hg-stamina"></div><div id="hud-stamina" class="sfill st"></div></div></div>
+    <div class="hstat" data-k="hunger"><span class="hl"><i class="si hu">🍖</i>HUNGER</span><span class="hv" id="hv-hunger">100</span><div class="sbar"><div class="sghost" id="hg-hunger"></div><div id="hud-hunger" class="sfill hu"></div></div></div>
+    <div class="hstat" data-k="thirst"><span class="hl"><i class="si th">💧</i>THIRST</span><span class="hv" id="hv-thirst">100</span><div class="sbar"><div class="sghost" id="hg-thirst"></div><div id="hud-thirst" class="sfill th"></div></div></div>
+    <div class="status-row" id="hud-status"></div>
+  </div>
+  <div class="hud-tr">
+    <div class="day">DAY <span id="hud-day">1</span><small>/100</small></div>
+    <div class="chapter-chip" id="hud-chapter" title="Story chapter (J → STORY)"></div>
+    <div class="clock"><span id="hud-phase">Day</span> · <span id="hud-time">08:00</span></div>
+    <div class="cond-chip" id="cond-chip"></div>
+    <div class="compass"><div id="hud-compass" class="compass-strip"></div><div id="hud-marks" class="compass-marks"></div><i class="compass-mark"></i></div>
+  </div>
+  <div class="crosshair" id="crosshair"></div>
+  <div class="gps-hud hidden" id="gps-hud"></div>
+  <div class="vehicle-hud hidden" id="vehicle-hud"></div>
+  <div class="discovery-card hidden" id="discovery-card"></div>
+  <div class="prompt hidden" id="hud-prompt"></div>
+  <div class="progress-pill hidden" id="hud-progress"><span id="hud-progress-text"></span><div class="pbar"><div id="hud-progress-bar"></div></div></div>
+  <div class="hotbar" id="hotbar"></div>
+  <div class="equip-panel" id="hud-equip"></div>
+  <div class="hud-br">
+    <button class="hud-btn" id="hud-social" data-net="offline">👥 <kbd>O</kbd><i id="hud-social-badge" class="badge hidden"></i></button>
+    <button class="hud-btn" id="hud-map">🗺 <kbd>M</kbd></button>
+    <button class="hud-btn" id="hud-journal">📜 <kbd>J</kbd></button>
+    <button class="hud-btn" id="hud-inv">🎒 <kbd>Tab</kbd></button>
+    <button class="hud-btn" id="hud-build">🔨 <kbd>B</kbd></button>
+    <button class="hud-btn" id="hud-menu">☰ <kbd>Esc</kbd></button>
+  </div>
+  <div class="build-hint hidden" id="build-hint"></div>
+  <div class="build-keys hidden" id="build-keys"></div>
+  <div class="build-info hidden" id="build-info"></div>
+  <div class="build-dock hidden" id="build-dock">
+    <div class="bd-catalog"><div class="bd-tabs" id="bd-tabs"></div><div class="bd-cards" id="bd-cards"></div></div>
+    <div class="bd-bar">
+      <div class="bd-sel" id="bd-sel"></div>
+      <div class="bd-btns">
+        <button class="btn-sm" id="bd-rotl" title="Rotate left (Shift+R)">⟲</button>
+        <button class="btn-sm" id="bd-rotr" title="Rotate right (R)">⟳</button>
+        <button class="btn-sm" id="bd-grid"></button>
+        <button class="btn-sm good-btn" id="bd-place">✔ Build</button>
+        <button class="btn-sm" id="bd-cancel">✖ Cancel</button>
+        <button class="btn-sm" id="bd-toggle"></button>
+        <button class="btn-sm danger" id="bd-exit">Exit Build Mode</button>
+      </div>
+    </div>
+  </div>
+  <div class="fps hidden" id="fps"></div>
+  <div class="click-lock hidden" id="click-lock">Click to control the camera</div>
+</section>
+
+<!-- in-game panels -->
+<div id="panel-inventory" class="window inv-window hidden">
+  <div class="win-head"><div class="tabs"><button class="tab active" data-tab="bag">🎒 INVENTORY</button><button class="tab" data-tab="craft">🛠 CRAFTING</button><button class="tab" data-tab="wardrobe">👕 WARDROBE</button><button class="tab" data-tab="quest">📜 QUEST ITEMS</button><button class="tab" data-tab="codex">💎 COLLECTION</button></div><div class="inv-cap" id="inv-cap"></div><button class="x" data-close>✕</button></div>
+  <div class="win-body inv-body">
+    <div class="cat-rail" id="cat-rail"></div>
+    <div class="gear-panel" id="equip-panel"></div>
+    <div class="inv-main" id="inv-main">
+      <div class="inv-toolbar">
+        <input id="inv-search" class="input" placeholder="🔎 Search items" autocomplete="off">
+        <select id="inv-rarity" title="Filter by rarity"><option value="">All rarities</option></select>
+        <select id="inv-sortmode" title="Sort by"><option value="category">Sort: category</option><option value="rarity">Sort: rarity</option><option value="name">Sort: name</option><option value="weight">Sort: weight</option><option value="quantity">Sort: quantity</option></select>
+        <button class="btn-sm" id="inv-sort">⇅ SORT</button>
+        <div class="drop-zone" id="drop-zone">⤓ Drop</div>
+      </div>
+      <div class="inv-grid" id="inv-grid"></div>
+      <div class="weight-bar" id="inv-weight"></div>
+      <div class="inv-note">Slots 1-6 are your hotbar · Double-click: use / equip / wear · Drag onto equipment slots to wear · Shift-click: quick transfer · Right-click: split</div>
+    </div>
+    <div class="inv-alt hidden" id="inv-alt"></div>
+    <div class="storage-wrap hidden" id="storage-wrap">
+      <div class="row between"><div class="sub-title" style="margin:0" id="storage-name">STORAGE BOX</div><span class="tag" id="storage-cap"></span></div>
+      <div class="inv-grid st-grid" id="storage-grid"></div>
+      <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn-sm" id="st-deposit">DEPOSIT MATCHING</button><button class="btn-sm" id="st-depall">DEPOSIT ALL</button><button class="btn-sm" id="st-take">TAKE ALL</button><button class="btn-sm" id="st-expand">＋ EXPAND</button><button class="btn-sm" id="st-lock">🔒 LOCK</button></div>
+    </div>
+    <div class="craft-wrap hidden" id="craft-wrap"></div>
+    <div class="item-info" id="item-info"></div>
+  </div>
+</div>
+<div id="panel-loot" class="window loot-window hidden">
+  <div class="win-head"><div class="win-title" id="loot-title">LOOT</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="loot-body"></div>
+</div>
+<div id="rare-banner" class="rare-banner hidden"></div>
+<div id="panel-journal" class="window hidden">
+  <div class="win-head"><div class="win-title">📜 SURVIVAL JOURNAL</div><div class="tabs"><button class="tab active" data-jt="objectives">OBJECTIVES</button><button class="tab" data-jt="quests">QUESTS</button><button class="tab" data-jt="wildlife">WILDLIFE</button><button class="tab" data-jt="farm">FARM</button><button class="tab" data-jt="story">STORY</button></div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="journal-body"></div>
+</div>
+<div id="panel-progress" class="window hidden">
+  <div class="win-head"><div class="win-title">🏅 PROGRESSION</div><div class="tabs"><button class="tab active" data-pt="overview">OVERVIEW</button><button class="tab" data-pt="skills">SKILLS</button><button class="tab" data-pt="achievements">ACHIEVEMENTS</button><button class="tab" data-pt="milestones">MILESTONES</button><button class="tab" data-pt="titles">TITLES & BADGES</button><button class="tab" data-pt="stats">STATISTICS</button><button class="tab" data-pt="rewards">REWARDS</button></div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="prog-body"></div>
+</div>
+<div id="panel-emotes" class="window emote-win hidden"><div class="win-head"><div class="win-title">😀 EMOTES</div><button class="x" data-close>✕</button></div><div class="emote-wheel" id="emote-wheel"></div></div>
+<div id="tooltip" class="tooltip hidden"></div>
+<div id="story-card" class="story-card hidden"></div>
+<div id="panel-campfire" class="window hidden">
+  <div class="win-head"><div class="win-title">CAMPFIRE</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="campfire-body"></div>
+</div>
+<div id="panel-pause" class="window hidden">
+  <div class="win-head"><div class="win-title">PAUSED</div></div>
+  <div class="win-body pause-body">
+    <button class="btn-primary" id="pause-resume">RESUME</button>
+    <button class="btn-ghost" id="pause-save">SAVE GAME</button>
+    <button class="btn-ghost" id="pause-load">LOAD GAME</button>
+    <button class="btn-ghost" id="pause-settings">SETTINGS</button>
+    <button class="btn-ghost" id="pause-controls">CONTROLS</button>
+    <button class="btn-ghost" id="pause-territory">🗺 CLAN TERRITORY &amp; WARS</button>
+    <button class="btn-ghost" id="pause-market">🛒 MARKETPLACE</button>
+    <button class="btn-ghost" id="pause-expedition">🧭 EXPEDITIONS</button>
+    <button class="btn-ghost" id="pause-camp">👥 CAMP &amp; SETTLERS</button>
+    <button class="btn-ghost" id="pause-look">🪞 APPEARANCE</button>
+    <button class="btn-ghost" id="pause-combat">⚔ COMBAT &amp; SPARRING</button>
+    <button class="btn-ghost" id="pause-vehicles">🚗 MY VEHICLES &amp; GARAGES</button>
+    <button class="btn-ghost danger" id="pause-quit">SAVE &amp; QUIT TO LOBBY</button>
+    <button class="btn-ghost danger hidden" id="pause-exit">⏻ SAVE &amp; EXIT GAME</button>
+  </div>
+</div>
+<div id="panel-death" class="window hidden">
+  <div class="win-head"><div class="win-title">YOU DID NOT SURVIVE</div></div>
+  <div class="win-body pause-body"><p id="death-text"></p>
+    <button class="btn-primary" id="death-respawn">RESPAWN ON BEACH</button>
+    <button class="btn-ghost" id="death-load">LOAD LAST SAVE</button>
+    <button class="btn-ghost" id="death-quit">QUIT TO LOBBY</button>
+  </div>
+</div>
+
+<div id="panel-social" class="window social-window hidden">
+  <div class="win-head"><div class="win-title">👥 SOCIAL &amp; MULTIPLAYER</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="social-body"></div>
+</div>
+<div id="panel-npc" class="window npc-window hidden">
+  <div class="win-head"><div class="win-title">💬 CONVERSATION</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="npc-body"></div>
+</div>
+<div id="panel-combat" class="window combat-window hidden">
+  <div class="win-head"><div class="win-title">⚔ COMBAT &amp; SPARRING</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="combat-body"></div>
+</div>
+<div id="panel-look" class="window look-window hidden">
+  <div class="win-head"><div class="win-title">🪞 APPEARANCE</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="look-body"></div>
+</div>
+<div id="panel-camp" class="window camp-window hidden">
+  <div class="win-head"><div class="win-title">👥 CAMP &amp; SETTLERS</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="camp-body"></div>
+</div>
+<div id="panel-trade" class="window trade-window hidden">
+  <div class="win-head"><div class="win-title">💰 TRADING</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="trade-body"></div>
+</div>
+
+<div id="panel-farm" class="window farm-window hidden">
+  <div class="win-head"><div class="win-title" id="farm-title">🌾 FARM</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="farm-body"></div>
+</div>
+<div id="panel-vehicle" class="window vehicle-window hidden">
+  <div class="win-head"><div class="win-title">🔧 VEHICLE</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="vehicle-body"></div>
+</div>
+<div id="panel-garage" class="window vehicle-window hidden">
+  <div class="win-head"><div class="win-title" id="garage-title">🅿 GARAGE</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="garage-body"></div>
+</div>
+<div id="panel-map" class="window map-window hidden">
+  <div class="win-head"><div class="win-title">🗺 ISLAND MAP</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="map-body"></div>
+</div>
+<div id="panel-defense" class="window defense-window hidden">
+  <div class="win-head"><div class="win-title">🛡 SECURITY &amp; RAIDS</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="defense-body"></div>
+</div>
+<div id="panel-territory" class="window territory-window hidden">
+  <div class="win-head"><div class="win-title">🗺 CLAN TERRITORY &amp; WARS</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="territory-body"></div>
+</div>
+<div id="tw-hud" class="tw-hud hidden"></div>
+<div id="panel-expedition" class="window market-window hidden">
+  <div class="win-head"><div class="win-title">🧭 EXPEDITION JOURNAL</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="expedition-body"></div>
+</div>
+<div id="panel-market" class="window market-window hidden">
+  <div class="win-head"><div class="win-title">🛒 MARKETPLACE &amp; ECONOMY</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="market-body"></div>
+</div>
+<div id="panel-weather" class="window weather-window hidden">
+  <div class="win-head"><div class="win-title">🌦 WEATHER &amp; SEASONS</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="weather-body"></div>
+</div>
+<div id="panel-travel" class="window travel-window hidden">
+  <div class="win-head"><div class="win-title">⛵ BOAT TRAVEL</div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="travel-body"></div>
+</div>
+
+<!-- generic modal used by lobby panels -->
+<div id="modal" class="window modal hidden">
+  <div class="win-head"><div class="win-title" id="modal-title"></div><button class="x" data-close>✕</button></div>
+  <div class="win-body" id="modal-body"></div>
+</div>
+
+<div id="toasts"></div>
+<div id="feedback"></div>
+<div id="fade"></div>
+<div id="drag-ghost" class="slot ghost hidden"></div>
+
+<script src="js/engine/math.js"></script>
+<script src="js/engine/geometry.js"></script>
+<script src="js/engine/renderer.js"></script>
+<script src="js/data/gamedata.js"></script>
+<script src="js/data/islanddata.js"></script>
+<script src="js/data/wildlifedata.js"></script>
+<script src="js/data/farmdata.js"></script>
+<script src="js/data/climatedata.js"></script>
+<script src="js/data/defensedata.js"></script>
+<script src="js/data/territorydata.js"></script>
+<script src="js/data/npcdata.js"></script>
+<script src="js/data/appearancedata.js"></script>
+<script src="js/data/combatdata.js"></script>
+<script src="js/data/vehicledata.js"></script>
+<script src="js/data/itemdb.js"></script>
+<script src="js/data/storydata.js"></script>
+<script src="js/data/progressiondata.js"></script>
+<script src="js/data/cosmeticdata.js"></script>
+<script src="js/data/settingsdata.js"></script>
+<script src="js/data/lang.js"></script>
+<script src="js/data/lang_de.js"></script>
+<script src="js/models/models.js"></script>
+<script src="js/models/models5.js"></script>
+<script src="js/models/models6.js"></script>
+<script src="js/models/models7.js"></script>
+<script src="js/models/models8.js"></script>
+<script src="js/models/models9.js"></script>
+<script src="js/models/models10.js"></script>
+<script src="js/models/models17.js"></script>
+<script src="js/models/models18.js"></script>
+<script src="js/models/models19.js"></script>
+<script src="js/models/models20.js"></script>
+<script src="js/models/models21.js"></script>
+<script src="js/models/models22.js"></script>
+<script src="js/models/models23.js"></script>
+<script src="js/models/models25.js"></script>
+<script src="js/models/character.js"></script>
+<script src="js/managers/I18nManager.js"></script>
+<script src="js/managers/PlatformManager.js"></script>
+<script src="js/managers/SettingsManager.js"></script>
+<script src="js/managers/InputManager.js"></script>
+<script src="js/managers/AudioManager.js"></script>
+<script src="js/managers/SaveManager.js"></script>
+<script src="js/managers/IslandManager.js"></script>
+<script src="js/managers/ResourceManager.js"></script>
+<script src="js/managers/WorldManager.js"></script>
+<script src="js/managers/DayNightManager.js"></script>
+<script src="js/managers/InventoryManager.js"></script>
+<script src="js/managers/CraftingManager.js"></script>
+<script src="js/managers/ProgressionManager.js"></script>
+<script src="js/managers/InteractionManager.js"></script>
+<script src="js/managers/BuildingManager.js"></script>
+<script src="js/managers/PlayerCamera.js"></script>
+<script src="js/managers/PlayerController.js"></script>
+<script src="js/managers/CharacterManager.js"></script>
+<script src="js/managers/NetworkManager.js"></script>
+<script src="js/managers/MultiplayerManager.js"></script>
+<script src="js/managers/NPCManager.js"></script>
+<script src="js/data/agridata.js"></script>
+<script src="js/data/explordata.js"></script>
+<script src="js/managers/NPCLifeManager.js"></script>
+<script src="js/managers/AppearanceManager.js"></script>
+<script src="js/managers/CombatManager.js"></script>
+<script src="js/managers/QuestManager.js"></script>
+<script src="js/data/cinedata.js"></script>
+<script src="js/data/contentschema.js"></script>
+<script src="js/managers/ContentManager.js"></script>
+<script src="js/managers/ExplorationManager.js"></script>
+<script src="js/managers/DiveManager.js"></script>
+<script src="js/managers/ExpeditionManager.js"></script>
+<script src="js/managers/VehicleManager.js"></script>
+<script src="js/managers/TransportManager.js"></script>
+<script src="js/managers/WeatherManager.js"></script>
+<script src="js/managers/SeasonManager.js"></script>
+<script src="js/managers/DefenseManager.js"></script>
+<script src="js/managers/TerritoryManager.js"></script>
+<script src="js/managers/WildlifeManager.js"></script>
+<script src="js/managers/EventManager.js"></script>
+<script src="js/managers/FarmManager.js"></script>
+<script src="js/managers/RewardManager.js"></script>
+<script src="js/managers/DiscoveryManager.js"></script>
+<script src="js/managers/MissionManager.js"></script>
+<script src="js/managers/NPCStoryManager.js"></script>
+<script src="js/managers/EndingManager.js"></script>
+<script src="js/managers/StoryManager.js"></script>
+<script src="js/managers/DialogueManager.js"></script>
+<script src="js/managers/CinematicManager.js"></script>
+<script src="js/managers/CloudManager.js"></script>
+<script src="js/managers/ErrorManager.js"></script>
+<script src="js/managers/PlayerProgression.js"></script>
+<script src="js/managers/CosmeticSystem.js"></script>
+<script src="js/ui/SocialUI.js"></script>
+<script src="js/ui/NpcUI.js"></script>
+<script src="js/ui/AppearanceUI.js"></script>
+<script src="js/ui/CombatUI.js"></script>
+<script src="js/ui/VehicleUI.js"></script>
+<script src="js/ui/MapUI.js"></script>
+<script src="js/ui/ThreatUI.js"></script>
+<script src="js/ui/WeatherUI.js"></script>
+<script src="js/ui/DefenseUI.js"></script>
+<script src="js/ui/TerritoryUI.js"></script>
+<script src="js/ui/MarketUI.js"></script>
+<script src="js/ui/ExpeditionUI.js"></script>
+<script src="js/ui/FarmUI.js"></script>
+<script src="js/ui/InventoryUI.js"></script>
+<script src="js/ui/StoryUI.js"></script>
+<script src="js/ui/ChatUI.js"></script>
+<script src="js/ui/NotifyUI.js"></script>
+<script src="js/ui/Notifier.js"></script>
+<script src="js/ui/OnlineUI.js"></script>
+<script src="js/ui/ProgressionUI.js"></script>
+<script src="js/ui/StoreUI.js"></script>
+<script src="js/ui/SettingsUI.js"></script>
+<script src="js/ui/TouchControls.js"></script>
+<script src="js/ui/MiniMapUI.js"></script>
+<script src="js/managers/UIManager.js"></script>
+<script src="js/managers/GameManager.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

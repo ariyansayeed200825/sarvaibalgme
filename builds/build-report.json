@@ -1,0 +1,37 @@
+{
+  "version": "1.0.0-beta.1",
+  "build": 33,
+  "appId": "com.islandsurvival.days100",
+  "server": "(set in-game: Account › server address)",
+  "packages": {
+    "web": {
+      "dir": "dist/web",
+      "files": 135,
+      "bytes": 3003441,
+      "output": "static files + manifest + service worker (installable web app)",
+      "zip": "IslandSurvival100-1.0.0-beta.1-web-pwa.zip",
+      "zipBytes": 1030268
+    },
+    "android": {
+      "dir": "dist/android",
+      "appId": "com.islandsurvival.days100",
+      "versionName": "1.0.0-beta.1",
+      "versionCode": 1000033,
+      "files": 163,
+      "bytes": 3130608,
+      "output": "Capacitor project (www + config + icons + manifest patcher); APK/AAB produced by Gradle with the Android SDK",
+      "zip": "IslandSurvival100-1.0.0-beta.1-android-project.zip",
+      "zipBytes": 1158454
+    },
+    "windows": {
+      "dir": "dist/windows",
+      "appId": "com.islandsurvival.days100",
+      "fileVersion": "1.0.0.33",
+      "files": 141,
+      "bytes": 3143322,
+      "output": "Electron project (main/preload + app + icon + electron-builder config); Setup .exe / portable .exe produced by electron-builder",
+      "zip": "IslandSurvival100-1.0.0-beta.1-windows-project.zip",
+      "zipBytes": 1081952
+    }
+  }
+}

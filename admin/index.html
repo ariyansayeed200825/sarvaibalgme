@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Island Survival — Admin</title>
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<div id="auth" class="auth hidden">
+  <form id="auth-form" class="auth-card" autocomplete="on">
+    <div class="brand"><span class="logo">🏝</span><div><b>ISLAND SURVIVAL</b><small>Admin Console</small></div></div>
+    <h2 id="auth-title">Sign in</h2>
+    <p id="auth-help" class="muted"></p>
+    <label id="code-wrap" class="hidden">Setup code<input id="auth-code" autocomplete="one-time-code" spellcheck="false"></label>
+    <label>Username<input id="auth-user" autocomplete="username" required></label>
+    <label>Password<input id="auth-pass" type="password" autocomplete="current-password" required></label>
+    <div id="auth-err" class="err hidden"></div>
+    <button class="btn primary" id="auth-btn" type="submit">Sign in</button>
+  </form>
+</div>
+<div id="app" class="app hidden">
+  <aside id="side" class="side">
+    <div class="brand"><span class="logo">🏝</span><div><b>ISLAND SURVIVAL</b><small>Admin Console</small></div></div>
+    <nav id="nav"></nav>
+    <div class="me" id="me"></div>
+  </aside>
+  <main class="main">
+    <header class="top">
+      <button class="btn icon" id="menu-btn" aria-label="Menu">☰</button>
+      <h1 id="page-title">Dashboard</h1>
+      <div class="top-r"><span id="srv-dot" class="dot"></span><button class="btn ghost" id="refresh-btn">Refresh</button><button class="btn ghost" id="logout-btn">Sign out</button></div>
+    </header>
+    <section id="view" class="view"></section>
+  </main>
+</div>
+<div id="modal" class="modal hidden"><div class="modal-card"><h3 id="m-title"></h3><div id="m-body"></div><div class="modal-acts"><button class="btn ghost" id="m-cancel">Cancel</button><button class="btn primary" id="m-ok">Confirm</button></div></div></div>
+<div id="toasts" class="toasts"></div>
+<script src="/admin/admin.js"></script>
+</body>
+</html>
